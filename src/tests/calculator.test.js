@@ -1,4 +1,4 @@
-const { add, subtract, multiply, divide, calculate } = require('../calculator');
+const { add, subtract, multiply, divide, modulo, power, squareRoot, calculate } = require('../calculator');
 
 describe('addition', () => {
   test('2 + 3 = 5', () => expect(add(2, 3)).toBe(5));
@@ -40,6 +40,40 @@ describe('division', () => {
   });
 });
 
+describe('modulo', () => {
+  test('5 % 2 = 1', () => expect(modulo(5, 2)).toBe(1));
+  test('divisão exata resulta em 0', () => expect(modulo(10, 5)).toBe(0));
+  test('dividendo menor que divisor', () => expect(modulo(2, 5)).toBe(2));
+  test('dividendo negativo mantém o sinal', () => expect(modulo(-5, 3)).toBe(-2));
+  test('divisor negativo', () => expect(modulo(5, -3)).toBe(2));
+  test('decimais', () => expect(modulo(5.5, 2)).toBeCloseTo(1.5));
+  test('módulo por zero lança erro', () => {
+    expect(() => modulo(5, 0)).toThrow('Módulo por zero');
+  });
+});
+
+describe('power', () => {
+  test('2 ^ 3 = 8', () => expect(power(2, 3)).toBe(8));
+  test('expoente zero resulta em 1', () => expect(power(5, 0)).toBe(1));
+  test('expoente um', () => expect(power(7, 1)).toBe(7));
+  test('base zero', () => expect(power(0, 5)).toBe(0));
+  test('expoente negativo', () => expect(power(2, -2)).toBe(0.25));
+  test('base negativa com expoente ímpar', () => expect(power(-2, 3)).toBe(-8));
+  test('base negativa com expoente par', () => expect(power(-2, 2)).toBe(4));
+  test('expoente fracionário', () => expect(power(9, 0.5)).toBe(3));
+});
+
+describe('square root', () => {
+  test('√16 = 4', () => expect(squareRoot(16)).toBe(4));
+  test('√0 = 0', () => expect(squareRoot(0)).toBe(0));
+  test('√1 = 1', () => expect(squareRoot(1)).toBe(1));
+  test('resultado decimal', () => expect(squareRoot(2)).toBeCloseTo(1.41421356));
+  test('entrada decimal', () => expect(squareRoot(0.25)).toBe(0.5));
+  test('número negativo lança erro', () => {
+    expect(() => squareRoot(-4)).toThrow('Raiz quadrada de número negativo');
+  });
+});
+
 describe('calculate', () => {
   test.each([
     [2, '+', 3, 5],
@@ -50,12 +84,26 @@ describe('calculate', () => {
     [10, 'subtraction', 4, 6],
     [45, 'multiplication', 2, 90],
     [20, 'division', 5, 4],
+    [5, '%', 2, 1],
+    [5, 'modulo', 2, 1],
+    [2, '**', 3, 8],
+    [2, 'power', 3, 8],
+    [16, 'sqrt', undefined, 4],
+    [16, 'squareRoot', undefined, 4],
   ])('%p %s %p = %p', (a, op, b, expected) => {
     expect(calculate(a, op, b)).toBe(expected);
   });
 
   test('operação desconhecida lança erro', () => {
-    expect(() => calculate(1, '%', 2)).toThrow('Operação desconhecida');
+    expect(() => calculate(1, '&', 2)).toThrow('Operação desconhecida');
+  });
+
+  test('módulo por zero via calculate lança erro', () => {
+    expect(() => calculate(1, '%', 0)).toThrow('Módulo por zero');
+  });
+
+  test('raiz quadrada negativa via calculate lança erro', () => {
+    expect(() => calculate(-1, 'sqrt')).toThrow('Raiz quadrada');
   });
 
   test('divisão por zero via calculate lança erro', () => {
